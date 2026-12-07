@@ -52,53 +52,68 @@ export function HomePage() {
         description="Anjandri Foundation — Advancing holistic child education, compassionate healthcare, nutrition, and dignified community livelihoods."
       />
 
-      {/* 1. MOBILE-FIRST IMMERSIVE PHOTOGRAPHIC HERO */}
-      <section className="relative flex min-h-[500px] items-end overflow-hidden bg-[#162620] text-[#FAF8F4] sm:min-h-[560px] sm:items-center">
+      {/* 1. MOBILE-FIRST HERO (Unobstructed top photo on mobile; full-bleed overlay on desktop) */}
+      <section className="relative overflow-hidden bg-[#162620] text-[#FAF8F4]">
+        {/* Mobile Hero Photo Banner (clean, zero text covering faces) */}
+        <div className="relative aspect-[16/10] w-full overflow-hidden sm:hidden">
+          <img
+            src="/images/hero-community.jpg"
+            alt="Children studying together in a sunlit community courtyard"
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover object-center"
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#162620] to-transparent"
+            aria-hidden="true"
+          />
+        </div>
+
+        {/* Desktop / Tablet Full-Bleed Background Image */}
         <img
           src="/images/hero-community.jpg"
           alt="Children studying together in a sunlit community courtyard"
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-[68%_center] sm:object-center"
+          className="hidden sm:block sm:absolute sm:inset-0 sm:h-full sm:w-full sm:object-cover sm:object-center"
         />
-        {/* Bottom-heavy scrim on mobile so children remain visible above; left-to-right scrim on desktop */}
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#162620] via-[#162620]/75 to-[#162620]/20 sm:bg-gradient-to-r sm:from-[#162620]/92 sm:via-[#162620]/70 sm:to-[#162620]/20"
+          className="hidden sm:block sm:absolute sm:inset-0 sm:bg-gradient-to-r sm:from-[#162620]/92 sm:via-[#162620]/70 sm:to-[#162620]/20"
           aria-hidden="true"
         />
 
-        <div className="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-36 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-          <div className="max-w-2xl space-y-4 sm:space-y-6 fade-in-up">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#FAF8F4]/25 bg-[#162620]/70 px-3.5 py-1 text-[11px] font-medium text-[#E8B85C] backdrop-blur-xs sm:text-xs">
+        <div className="relative mx-auto w-full max-w-7xl px-4 pb-8 pt-2 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+          <div className="max-w-2xl space-y-3.5 sm:space-y-6 fade-in-up">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#FAF8F4]/25 bg-[#1E4D3B]/60 px-3 py-1 text-[11px] font-medium text-[#E8B85C] sm:bg-[#162620]/70 sm:text-xs">
               <span>Anjandri Foundation · Dignity, Care &amp; Opportunity</span>
             </div>
 
-            <h1 className="font-serif text-[2rem] font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="font-serif text-[1.75rem] font-semibold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
               {heroHeadline}
             </h1>
 
-            <p className="max-w-xl text-sm leading-relaxed text-[#FAF8F4]/90 sm:text-lg">
+            <p className="max-w-xl text-sm leading-relaxed text-[#FAF8F4]/85 sm:text-lg">
               {heroSubheadline}
             </p>
 
-            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:gap-4">
+            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center sm:gap-4">
               <Link
                 to="/donate"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#C2592B] px-6 py-3.5 text-sm font-semibold text-white shadow-lg hover:bg-[#A2471F] active:scale-[0.99] transition-all sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#C2592B] px-6 py-3 text-sm font-semibold text-white shadow-lg hover:bg-[#A2471F] active:scale-[0.99] transition-all sm:w-auto sm:py-3.5"
               >
                 <Heart className="h-4 w-4" />
                 <span>Donate Now</span>
               </Link>
               <Link
                 to="/programmes"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#FAF8F4]/40 bg-[#FAF8F4]/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs hover:bg-[#FAF8F4]/20 active:scale-[0.99] transition-all sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#FAF8F4]/40 bg-[#FAF8F4]/10 px-6 py-3 text-sm font-semibold text-white hover:bg-[#FAF8F4]/20 active:scale-[0.99] transition-all sm:w-auto sm:py-3.5"
               >
                 <span>Explore Our Work</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-[11px] text-[#FAF8F4]/80 sm:text-xs">
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-[#FAF8F4]/80 sm:text-xs">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-[#E8B85C]" />
                 12A / 80G / CSR-1 Ready Architecture
