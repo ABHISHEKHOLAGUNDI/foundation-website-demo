@@ -15,6 +15,7 @@ import {
   Megaphone,
   Menu,
   Plus,
+  RotateCcw,
   Search,
   Settings,
   ShieldAlert,
@@ -25,15 +26,14 @@ import { PageHead } from '../../components/PageHead';
 import { LogoMark } from '../../components/LogoMark';
 import { PlaceholderBadge } from '../../components/PlaceholderBadge';
 import { Modal } from '../../components/Modal';
+import { useDemoState } from '../../components/DemoStateContext';
 import { PROGRAMMES } from '../../data/programmes';
 import { STORIES_OF_CHANGE } from '../../data/stories';
 import { GALLERY_ITEMS } from '../../data/gallery';
-import { CAMPAIGNS } from '../../data/campaigns';
 import { COMPLIANCE_DOCUMENTS } from '../../data/transparency';
 import { FOUNDATION_CONFIG } from '../../data/foundationConfig';
 import {
   DEMO_CONTENT_SECTIONS,
-  DEMO_DONATIONS,
   DEMO_DONORS,
   type DemoDonationRecord,
 } from '../../data/adminDemo';
@@ -64,6 +64,15 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[]
 ];
 
 export function AdminDashboardPage() {
+  const {
+    heroHeadline,
+    heroSubheadline,
+    campaigns,
+    donations,
+    updateHeroCopy,
+    resetDemoState,
+  } = useDemoState();
+
   const [authenticated, setAuthenticated] = useState(false);
   const [loginEmail, setLoginEmail] = useState('admin.demo@anjandrifoundation.org');
   const [loginPass, setLoginPass] = useState('demo-preview-only');
@@ -74,13 +83,12 @@ export function AdminDashboardPage() {
   const [donorTypeFilter, setDonorTypeFilter] = useState<string>('All');
   const [selectedDonation, setSelectedDonation] = useState<DemoDonationRecord | null>(null);
   const [demoModalTitle, setDemoModalTitle] = useState<string | null>(null);
-  const [heroHeadlineDraft, setHeroHeadlineDraft] = useState(
-    'Every child deserves learning, care, and a future shaped in dignity.'
-  );
+  const [heroHeadlineDraft, setHeroHeadlineDraft] = useState(heroHeadline);
+  const [heroSubDraft, setHeroSubDraft] = useState(heroSubheadline);
   const [contentSavedBanner, setContentSavedBanner] = useState(false);
 
   const filteredDonations = useMemo(() => {
-    return DEMO_DONATIONS.filter((d) => {
+    return donations.filter((d) => {
       const matchStatus = donationStatusFilter === 'All' || d.status === donationStatusFilter;
       const matchQuery =
         !searchQuery.trim() ||
@@ -89,7 +97,7 @@ export function AdminDashboardPage() {
         d.campaign.toLowerCase().includes(searchQuery.toLowerCase());
       return matchStatus && matchQuery;
     });
-  }, [donationStatusFilter, searchQuery]);
+  }, [donations, donationStatusFilter, searchQuery]);
 
   const filteredDonors = useMemo(() => {
     return DEMO_DONORS.filter((d) => {
@@ -123,10 +131,8 @@ export function AdminDashboardPage() {
           title="Admin Login (Demo Preview)"
           description="Frontend demonstration admin login screen for Anjandri Foundation."
         />
-        <div className="mx-auto w-full max-w-md rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] p-7 shadow-lg sm:p-9">
-          <div className="flex items-center justify-between">
-            <LogoMark />
-          </div>
+        <div className="mx-auto w-full max-w-md rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] p-6 shadow-lg sm:p-9">
+          <LogoMark />
 
           <div className="mt-6 rounded-md border border-[#C98A1B]/40 bg-[#C98A1B]/10 p-3.5 text-xs text-[#6B4709]">
             <p className="flex items-center gap-1.5 font-semibold">
@@ -148,7 +154,7 @@ export function AdminDashboardPage() {
                 type="email"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-sm"
+                className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-base md:text-sm"
               />
             </div>
             <div>
@@ -159,7 +165,7 @@ export function AdminDashboardPage() {
                 type="password"
                 value={loginPass}
                 onChange={(e) => setLoginPass(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-sm"
+                className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-base md:text-sm"
               />
             </div>
             <button
@@ -185,7 +191,7 @@ export function AdminDashboardPage() {
     );
   }
 
-  const totalDemoAmount = DEMO_DONATIONS.reduce((acc, d) => acc + d.amount, 0);
+  const totalDemoAmount = donations.reduce((acc, d) => acc + d.amount, 0);
 
   return (
     <div className="flex min-h-screen bg-[#F3EFE6]/60 text-[#162620]">
@@ -194,7 +200,6 @@ export function AdminDashboardPage() {
         description="Phase 1 frontend admin dashboard demonstration for Anjandri Foundation."
       />
 
-      {/* Mobile Sidebar Backdrop */}
       {mobileSidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-[#162620]/50 lg:hidden"
@@ -214,7 +219,7 @@ export function AdminDashboardPage() {
             type="button"
             onClick={() => setMobileSidebarOpen(false)}
             aria-label="Close admin sidebar"
-            className="rounded p-1 text-[#FAF8F4]/70 hover:text-white lg:hidden"
+            className="rounded p-1.5 text-[#FAF8F4]/70 hover:text-white lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -236,7 +241,7 @@ export function AdminDashboardPage() {
                   setActiveTab(item.id);
                   setMobileSidebarOpen(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex min-h-[42px] w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                   active
                     ? 'bg-[#C2592B] text-white'
                     : 'text-[#FAF8F4]/80 hover:bg-[#FAF8F4]/10 hover:text-white'
@@ -252,7 +257,7 @@ export function AdminDashboardPage() {
         <div className="border-t border-[#FAF8F4]/15 p-4 space-y-2">
           <Link
             to="/"
-            className="flex w-full items-center justify-center gap-2 rounded-md border border-[#FAF8F4]/25 px-3 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#FAF8F4]/10"
+            className="flex w-full items-center justify-center gap-2 rounded-md border border-[#FAF8F4]/25 px-3 py-2.5 text-xs font-semibold text-[#FAF8F4] hover:bg-[#FAF8F4]/10"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Public Website</span>
@@ -270,14 +275,13 @@ export function AdminDashboardPage() {
 
       {/* Main Workspace */}
       <div className="flex flex-1 flex-col min-w-0">
-        {/* Admin Top Header */}
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-4 border-b border-[#E2DDD2] bg-[#FAF8F4] px-4 py-3.5 sm:px-6">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DDD2] bg-[#FAF8F4] px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
               aria-label="Open admin sidebar"
-              className="rounded-md border border-[#E2DDD2] p-2 text-[#162620] lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#E2DDD2] text-[#162620] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -286,13 +290,13 @@ export function AdminDashboardPage() {
                 {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
               </h1>
               <p className="text-[11px] text-[#4A5952]">
-                Sample workspace using demonstration records only
+                Interactive sample workspace (Phase 1)
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative w-52 sm:w-64">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
+            <div className="relative flex-1 sm:w-60 sm:flex-none">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4A5952]" />
               <input
                 type="search"
@@ -300,59 +304,58 @@ export function AdminDashboardPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter demo records..."
                 aria-label="Filter admin records"
-                className="w-full rounded-md border border-[#E2DDD2] bg-white py-1.5 pl-9 pr-3 text-xs"
+                className="w-full rounded-md border border-[#E2DDD2] bg-white py-2 pl-9 pr-3 text-base md:py-1.5 md:text-xs"
               />
             </div>
-            <PlaceholderBadge alwaysShow compact label="Demo Data Mode" />
+            <PlaceholderBadge alwaysShow compact label="Demo Data" />
           </div>
         </header>
 
-        {/* Tab Body */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
-          {/* OVERVIEW TAB */}
+          {/* OVERVIEW */}
           {activeTab === 'overview' && (
             <>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 {[
                   {
-                    label: 'Simulated Donations (Demo)',
+                    label: 'Simulated Donations',
                     value: `₹${totalDemoAmount.toLocaleString('en-IN')}`,
-                    sub: `${DEMO_DONATIONS.length} sample entries`,
+                    sub: `${donations.length} demo entries`,
                   },
                   {
-                    label: 'Active Campaigns (Demo)',
-                    value: String(CAMPAIGNS.length),
-                    sub: 'Sample appeals loaded',
+                    label: 'Active Campaigns',
+                    value: String(campaigns.length),
+                    sub: 'Live demo progress',
                   },
                   {
-                    label: 'Programmes Configured',
+                    label: 'Programmes',
                     value: String(PROGRAMMES.length),
-                    sub: 'All public detail routes live',
+                    sub: 'All detail routes live',
                   },
                   {
-                    label: 'Client Confirmations Pending',
+                    label: 'Pending Confirmations',
                     value: String(FOUNDATION_CONFIG.clientConfirmationChecklist.length),
-                    sub: 'Required before Phase 2',
+                    sub: 'Required for Phase 2',
                   },
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5"
+                    className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-4 sm:p-5"
                   >
-                    <p className="text-xs font-medium text-[#4A5952]">{stat.label}</p>
-                    <p className="mt-2 font-serif text-3xl font-semibold text-[#1E4D3B]">
+                    <p className="text-[11px] font-medium text-[#4A5952] sm:text-xs">{stat.label}</p>
+                    <p className="mt-1.5 font-serif text-2xl font-semibold text-[#1E4D3B] sm:mt-2 sm:text-3xl">
                       {stat.value}
                     </p>
-                    <p className="mt-1 font-mono text-[11px] text-[#7C520B]">{stat.sub}</p>
+                    <p className="mt-1 font-mono text-[10px] text-[#7C520B] sm:text-[11px]">{stat.sub}</p>
                   </div>
                 ))}
               </div>
 
               <div className="grid gap-6 lg:grid-cols-12">
-                <div className="lg:col-span-7 rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5">
+                <div className="lg:col-span-7 rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-4 sm:p-5">
                   <div className="flex items-center justify-between">
                     <h2 className="font-serif text-lg font-semibold">
-                      Recent Donations (Demonstration Log)
+                      Recent Donations (Demo Log)
                     </h2>
                     <button
                       type="button"
@@ -362,7 +365,25 @@ export function AdminDashboardPage() {
                       View All →
                     </button>
                   </div>
-                  <div className="mt-4 overflow-x-auto">
+
+                  {/* Mobile card list */}
+                  <div className="mt-4 space-y-2.5 md:hidden">
+                    {donations.slice(0, 4).map((d) => (
+                      <div key={d.id} className="rounded-md border border-[#E2DDD2] bg-white p-3 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[#4A5952]">{d.receiptNo}</span>
+                          <span className="font-semibold text-[#1E4D3B]">
+                            ₹{d.amount.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <p className="mt-1 font-semibold text-[#162620]">{d.donorName}</p>
+                        <p className="mt-0.5 text-[11px] text-[#4A5952]">{d.status}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop table */}
+                  <div className="mt-4 hidden overflow-x-auto md:block">
                     <table className="w-full text-left text-xs">
                       <thead className="border-b border-[#E2DDD2] text-[#4A5952] whitespace-nowrap">
                         <tr>
@@ -373,7 +394,7 @@ export function AdminDashboardPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#E2DDD2]">
-                        {DEMO_DONATIONS.slice(0, 4).map((d) => (
+                        {donations.slice(0, 4).map((d) => (
                           <tr key={d.id}>
                             <td className="py-2.5 pr-3 font-mono whitespace-nowrap">{d.receiptNo}</td>
                             <td className="py-2.5 pr-3 font-medium whitespace-nowrap">{d.donorName}</td>
@@ -392,13 +413,10 @@ export function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 space-y-3">
+                <div className="lg:col-span-5 rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-4 sm:p-5 space-y-3">
                   <h2 className="font-serif text-lg font-semibold">
                     Client Verification Checklist
                   </h2>
-                  <p className="text-xs text-[#4A5952]">
-                    Items required from Anjandri Foundation to replace Phase 1 placeholders:
-                  </p>
                   <ul className="space-y-2 text-xs text-[#162620]">
                     {FOUNDATION_CONFIG.clientConfirmationChecklist.map((item) => (
                       <li key={item} className="flex items-start gap-2">
@@ -412,46 +430,88 @@ export function AdminDashboardPage() {
             </>
           )}
 
-          {/* WEBSITE CONTENT MANAGEMENT */}
+          {/* WEBSITE CONTENT MANAGEMENT (Live Sync to Home Hero!) */}
           {activeTab === 'content' && (
             <div className="space-y-6">
-              <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6 space-y-4">
+              <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 sm:p-6 space-y-4">
                 <h2 className="font-serif text-lg font-semibold">
-                  Quick Copy Editor Preview (Local State Demo)
+                  Live Homepage Hero Copy Editor (Interactive Preview)
                 </h2>
-                <div>
-                  <label className="block text-xs font-semibold text-[#4A5952]">
-                    Homepage Hero Headline Draft
-                  </label>
-                  <input
-                    type="text"
-                    value={heroHeadlineDraft}
-                    onChange={(e) => {
-                      setHeroHeadlineDraft(e.target.value);
-                      setContentSavedBanner(false);
-                    }}
-                    className="mt-1.5 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2 text-sm"
-                  />
+                <p className="text-xs text-[#4A5952]">
+                  Edit and save below, then switch to the Public Website to see your headline
+                  update dynamically.
+                </p>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4A5952]">
+                      Hero Headline
+                    </label>
+                    <input
+                      type="text"
+                      value={heroHeadlineDraft}
+                      onChange={(e) => {
+                        setHeroHeadlineDraft(e.target.value);
+                        setContentSavedBanner(false);
+                      }}
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-base md:text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4A5952]">
+                      Hero Subheadline
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={heroSubDraft}
+                      onChange={(e) => {
+                        setHeroSubDraft(e.target.value);
+                        setContentSavedBanner(false);
+                      }}
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-base md:text-sm"
+                    />
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setContentSavedBanner(true)}
-                    className="rounded-md bg-[#1E4D3B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#15382A]"
+                    onClick={() => {
+                      updateHeroCopy(heroHeadlineDraft, heroSubDraft);
+                      setContentSavedBanner(true);
+                    }}
+                    className="rounded-md bg-[#1E4D3B] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#15382A]"
                   >
-                    Save Draft (Demo Preview)
+                    Apply to Live Preview
                   </button>
                   {contentSavedBanner && (
                     <span className="text-xs font-medium text-[#1E4D3B]">
-                      Saved locally in browser preview (CMS persistence connects in Phase 2).
+                      Updated live on Homepage (/)!
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6">
+              <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 sm:p-6">
                 <h2 className="font-serif text-lg font-semibold">Managed Content Modules</h2>
-                <div className="mt-4 overflow-x-auto">
+                <div className="mt-4 space-y-2.5 md:hidden">
+                  {DEMO_CONTENT_SECTIONS.map((sec) => (
+                    <div key={sec.key} className="rounded-md border border-[#E2DDD2] bg-white p-3.5 text-xs space-y-1.5">
+                      <p className="font-semibold text-[#162620]">{sec.title}</p>
+                      <div className="flex items-center justify-between">
+                        <span className="rounded bg-[#C98A1B]/15 px-2 py-0.5 font-mono text-[10px] text-[#7C520B]">
+                          {sec.status}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setDemoModalTitle(`Edit Content Block: ${sec.title}`)}
+                          className="font-semibold text-[#1E4D3B]"
+                        >
+                          Preview Editor
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 hidden overflow-x-auto md:block">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-[#E2DDD2] text-[#4A5952]">
                       <tr>
@@ -489,9 +549,9 @@ export function AdminDashboardPage() {
             </div>
           )}
 
-          {/* PROGRAMMES MANAGEMENT */}
+          {/* PROGRAMMES */}
           {activeTab === 'programmes' && (
-            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6">
+            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-serif text-lg font-semibold">
                   Programmes Directory ({filteredProgrammes.length})
@@ -505,7 +565,27 @@ export function AdminDashboardPage() {
                   <span>New Programme</span>
                 </button>
               </div>
-              <div className="mt-4 overflow-x-auto">
+              <div className="mt-4 space-y-3 md:hidden">
+                {filteredProgrammes.map((p) => (
+                  <div key={p.id} className="rounded-md border border-[#E2DDD2] bg-white p-3.5 text-xs space-y-1.5">
+                    <span className="font-mono text-[10px] text-[#C2592B]">{p.category}</span>
+                    <p className="font-semibold text-[#162620]">{p.title}</p>
+                    <div className="flex items-center gap-4 pt-1">
+                      <Link to={`/programmes/${p.slug}`} className="font-semibold text-[#1E4D3B]">
+                        View Live
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setDemoModalTitle(`Edit Programme: ${p.title}`)}
+                        className="font-semibold text-[#C2592B]"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-[#E2DDD2] text-[#4A5952]">
                     <tr>
@@ -544,12 +624,12 @@ export function AdminDashboardPage() {
             </div>
           )}
 
-          {/* STORIES MANAGEMENT */}
+          {/* STORIES */}
           {activeTab === 'stories' && (
-            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6">
+            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-serif text-lg font-semibold">
-                  Stories of Change ({STORIES_OF_CHANGE.length} Demo Stories)
+                  Stories of Change ({STORIES_OF_CHANGE.length})
                 </h2>
                 <button
                   type="button"
@@ -560,41 +640,26 @@ export function AdminDashboardPage() {
                   <span>Add Story</span>
                 </button>
               </div>
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#E2DDD2] text-[#4A5952]">
-                    <tr>
-                      <th className="py-2.5 pr-4">Headline</th>
-                      <th className="py-2.5 pr-4">Subject (Sample)</th>
-                      <th className="py-2.5 pr-4">Programme</th>
-                      <th className="py-2.5 text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E2DDD2]">
-                    {STORIES_OF_CHANGE.map((s) => (
-                      <tr key={s.id}>
-                        <td className="py-3 pr-4 font-medium">{s.title}</td>
-                        <td className="py-3 pr-4">{s.beneficiaryName}</td>
-                        <td className="py-3 pr-4 text-[#4A5952]">{s.programme}</td>
-                        <td className="py-3 text-right">
-                          <span className="rounded bg-[#F3EFE6] px-2 py-0.5 font-mono text-[10px]">
-                            Demo Sample
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {STORIES_OF_CHANGE.map((s) => (
+                  <div key={s.id} className="rounded-md border border-[#E2DDD2] bg-white p-4 text-xs space-y-1.5">
+                    <span className="rounded bg-[#F3EFE6] px-2 py-0.5 font-mono text-[10px] text-[#1E4D3B]">
+                      {s.programme}
+                    </span>
+                    <p className="font-serif text-base font-semibold text-[#162620]">{s.title}</p>
+                    <p className="text-[#4A5952]">{s.beneficiaryName}</p>
+                  </div>
+                ))}
               </div>
             </div>
           )}
 
-          {/* GALLERY MANAGEMENT */}
+          {/* GALLERY */}
           {activeTab === 'gallery' && (
-            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6 space-y-4">
+            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-serif text-lg font-semibold">
-                  Media Library ({GALLERY_ITEMS.length} Illustrative Assets)
+                  Media Library ({GALLERY_ITEMS.length} Assets)
                 </h2>
                 <button
                   type="button"
@@ -605,11 +670,11 @@ export function AdminDashboardPage() {
                   <span>Upload Media Slot</span>
                 </button>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {GALLERY_ITEMS.map((g) => (
-                  <div key={g.id} className="overflow-hidden rounded-md border border-[#E2DDD2]">
+                  <div key={g.id} className="overflow-hidden rounded-md border border-[#E2DDD2] bg-white">
                     <img src={g.image} alt={g.title} className="aspect-[4/3] w-full object-cover" />
-                    <div className="p-3 text-xs">
+                    <div className="p-2.5 text-xs sm:p-3">
                       <p className="font-semibold text-[#162620]">{g.title}</p>
                       <p className="mt-0.5 text-[11px] text-[#4A5952]">{g.category}</p>
                     </div>
@@ -619,12 +684,12 @@ export function AdminDashboardPage() {
             </div>
           )}
 
-          {/* CAMPAIGNS MANAGEMENT */}
+          {/* CAMPAIGNS */}
           {activeTab === 'campaigns' && (
-            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6">
+            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-serif text-lg font-semibold">
-                  Campaigns Management (Demo Data)
+                  Campaigns Management (Live Demo Totals)
                 </h2>
                 <button
                   type="button"
@@ -635,66 +700,57 @@ export function AdminDashboardPage() {
                   <span>Add Campaign</span>
                 </button>
               </div>
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#E2DDD2] text-[#4A5952]">
-                    <tr>
-                      <th className="py-2.5 pr-4">Campaign</th>
-                      <th className="py-2.5 pr-4">Status</th>
-                      <th className="py-2.5 pr-4">Raised / Goal (Demo)</th>
-                      <th className="py-2.5 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E2DDD2]">
-                    {CAMPAIGNS.map((c) => (
-                      <tr key={c.id}>
-                        <td className="py-3 pr-4 font-medium">{c.title}</td>
-                        <td className="py-3 pr-4">
-                          <span className="rounded bg-[#F3EFE6] px-2 py-0.5 font-mono text-[10px]">
-                            {c.status}
-                          </span>
-                        </td>
-                        <td className="py-3 pr-4 font-mono">
-                          ₹{c.raisedAmount.toLocaleString('en-IN')} / ₹
-                          {c.goalAmount.toLocaleString('en-IN')}
-                        </td>
-                        <td className="py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setDemoModalTitle(`Configure Campaign: ${c.title}`)}
-                            className="font-semibold text-[#C2592B] hover:underline"
-                          >
-                            Configure
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="mt-4 space-y-3">
+                {campaigns.map((c) => (
+                  <div
+                    key={c.id}
+                    className="flex flex-col justify-between gap-3 rounded-md border border-[#E2DDD2] bg-white p-4 text-xs sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <p className="font-semibold text-[#162620]">{c.title}</p>
+                      <p className="mt-0.5 font-mono text-[#4A5952]">
+                        ₹{c.raisedAmount.toLocaleString('en-IN')} / ₹
+                        {c.goalAmount.toLocaleString('en-IN')} · {c.supportersCount} supporters
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="rounded bg-[#F3EFE6] px-2 py-0.5 font-mono text-[10px]">
+                        {c.status}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setDemoModalTitle(`Configure Campaign: ${c.title}`)}
+                        className="font-semibold text-[#C2592B] hover:underline"
+                      >
+                        Configure
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
 
-          {/* DONATIONS TABLE */}
+          {/* DONATIONS (Mobile Card List + Desktop Table) */}
           {activeTab === 'donations' && (
-            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-4 sm:p-6 space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="font-serif text-lg font-semibold">
-                    Donations Ledger (Demonstration Records Only)
+                    Donations Ledger (Demo Records)
                   </h2>
                   <p className="text-xs text-[#4A5952]">
-                    All rows are synthetic demo transactions illustrating Phase 2 gateway logs.
+                    Includes synthetic records plus any simulated contributions from /donate.
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                   {(['All', 'Simulated', 'Receipt Issued (Demo)', 'Pending Verification'] as const).map(
                     (st) => (
                       <button
                         key={st}
                         type="button"
                         onClick={() => setDonationStatusFilter(st)}
-                        className={`rounded px-2.5 py-1 text-xs font-semibold ${
+                        className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold md:rounded ${
                           donationStatusFilter === st
                             ? 'bg-[#1E4D3B] text-white'
                             : 'border border-[#E2DDD2] bg-white text-[#4A5952]'
@@ -707,7 +763,36 @@ export function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              {/* Mobile Cards */}
+              <div className="space-y-3 md:hidden">
+                {filteredDonations.map((d) => (
+                  <div key={d.id} className="rounded-lg border border-[#E2DDD2] bg-white p-4 text-xs space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[#4A5952]">{d.receiptNo}</span>
+                      <span className="font-serif text-base font-semibold text-[#1E4D3B]">
+                        ₹{d.amount.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <p className="font-semibold text-[#162620]">{d.donorName}</p>
+                    <p className="text-[#4A5952]">{d.campaign}</p>
+                    <div className="flex items-center justify-between border-t border-[#E2DDD2] pt-2">
+                      <span className="rounded bg-[#F3EFE6] px-2 py-0.5 font-mono text-[10px]">
+                        {d.status}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDonation(d)}
+                        className="font-semibold text-[#C2592B]"
+                      >
+                        Preview Receipt →
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-[#E2DDD2] text-[#4A5952] whitespace-nowrap">
                     <tr>
@@ -752,20 +837,20 @@ export function AdminDashboardPage() {
             </div>
           )}
 
-          {/* DONOR RECORDS TABLE */}
+          {/* DONORS (Mobile Card List + Desktop Table) */}
           {activeTab === 'donors' && (
-            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-4 sm:p-6 space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="font-serif text-lg font-semibold">
-                  Donor Directory (Demonstration Records)
+                  Donor Directory (Demo Records)
                 </h2>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                   {(['All', 'Individual', 'Corporate CSR', 'Recurring Patron'] as const).map((t) => (
                     <button
                       key={t}
                       type="button"
                       onClick={() => setDonorTypeFilter(t)}
-                      className={`rounded px-2.5 py-1 text-xs font-semibold ${
+                      className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold md:rounded ${
                         donorTypeFilter === t
                           ? 'bg-[#1E4D3B] text-white'
                           : 'border border-[#E2DDD2] bg-white text-[#4A5952]'
@@ -777,7 +862,26 @@ export function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="space-y-3 md:hidden">
+                {filteredDonors.map((dnr) => (
+                  <div key={dnr.id} className="rounded-lg border border-[#E2DDD2] bg-white p-4 text-xs space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="rounded bg-[#F3EFE6] px-2 py-0.5 font-medium text-[#1E4D3B]">
+                        {dnr.type}
+                      </span>
+                      <span className="font-serif text-base font-semibold text-[#1E4D3B]">
+                        ₹{dnr.totalSimulated.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <p className="font-semibold text-[#162620]">{dnr.name}</p>
+                    <p className="text-[#4A5952]">
+                      {dnr.city} · Last: {dnr.lastContribution}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-[#E2DDD2] text-[#4A5952]">
                     <tr>
@@ -810,9 +914,9 @@ export function AdminDashboardPage() {
             </div>
           )}
 
-          {/* REPORTS & DOCUMENTS */}
+          {/* REPORTS & DOCS */}
           {activeTab === 'reports' && (
-            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6 space-y-4">
+            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-serif text-lg font-semibold">
                   Reports &amp; Statutory Documents
@@ -850,9 +954,9 @@ export function AdminDashboardPage() {
           {/* SETTINGS */}
           {activeTab === 'settings' && (
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6 space-y-4">
+              <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 sm:p-6 space-y-4">
                 <h2 className="font-serif text-lg font-semibold">
-                  Organisation Metadata (Placeholders)
+                  Organisation Metadata &amp; Demo Controls
                 </h2>
                 <div className="space-y-3 text-xs">
                   <div>
@@ -873,23 +977,32 @@ export function AdminDashboardPage() {
                       className="mt-1 w-full rounded border border-[#E2DDD2] bg-[#F3EFE6]/60 px-3 py-2 font-mono"
                     />
                   </div>
-                  <div>
-                    <label className="font-semibold text-[#4A5952]">Primary Contact Email</label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={FOUNDATION_CONFIG.contact.primaryEmail.value}
-                      className="mt-1 w-full rounded border border-[#E2DDD2] bg-[#F3EFE6]/60 px-3 py-2"
-                    />
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        resetDemoState();
+                        setHeroHeadlineDraft(
+                          'Every child deserves learning, nourishment, and a future shaped in dignity.'
+                        );
+                        setHeroSubDraft(
+                          'We stand alongside underserved families through neighbourhood learning centres, preventive health and nutrition outreach, safe care homes, and women’s livelihood collectives.'
+                        );
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#C2592B] px-3.5 py-2 text-xs font-semibold text-[#C2592B] hover:bg-[#C2592B] hover:text-white transition-colors"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>Reset Simulated Demo Data</span>
+                    </button>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-6 space-y-4">
+              <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-5 sm:p-6 space-y-4">
                 <h2 className="font-serif text-lg font-semibold">
                   Phase 2 Backend Integrations (Disabled in Phase 1)
                 </h2>
-                <ul className="space-y-3 text-xs">
+                <ul className="space-y-2.5 text-xs">
                   {[
                     { name: 'Razorpay / Cashfree Payment Gateway', state: 'Deferred to Phase 2' },
                     { name: 'PostgreSQL / Donor CRM Storage', state: 'Deferred to Phase 2' },

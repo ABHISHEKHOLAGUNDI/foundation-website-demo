@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ReviewModeProvider } from './components/ReviewModeContext';
+import { DemoStateProvider } from './components/DemoStateContext';
 import { PublicLayout } from './components/PublicLayout';
 import { HomePage } from './pages/public/HomePage';
 import { AboutPage } from './pages/public/AboutPage';
@@ -32,7 +33,8 @@ const AdminDashboardPage = lazy(() =>
 export function App() {
   return (
     <ReviewModeProvider>
-      <BrowserRouter>
+      <DemoStateProvider>
+        <BrowserRouter>
       <Suspense
         fallback={
           <div className="flex min-h-screen items-center justify-center bg-[#FAF8F4] text-sm text-[#4A5952]">
@@ -72,6 +74,7 @@ export function App() {
         </Routes>
       </Suspense>
     </BrowserRouter>
+      </DemoStateProvider>
     </ReviewModeProvider>
   );
 }

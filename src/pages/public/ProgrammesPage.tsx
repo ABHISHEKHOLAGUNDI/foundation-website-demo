@@ -33,7 +33,7 @@ export function ProgrammesPage() {
       <section className="py-14 sm:py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Category Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#E2DDD2] pb-6">
+          <div className="flex items-center gap-2 overflow-x-auto border-b border-[#E2DDD2] pb-5 no-scrollbar">
             {CATEGORIES.map((cat) => {
               const active = selectedCategory === cat;
               return (
@@ -41,7 +41,7 @@ export function ProgrammesPage() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors sm:rounded-md sm:text-sm ${
                     active
                       ? 'bg-[#1E4D3B] text-white'
                       : 'border border-[#E2DDD2] bg-[#FAF8F4] text-[#4A5952] hover:bg-[#F3EFE6] hover:text-[#162620]'

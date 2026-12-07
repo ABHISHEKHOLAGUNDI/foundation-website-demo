@@ -169,7 +169,7 @@ export function ContactPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Full name"
-                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                   />
                 </div>
                 <div>
@@ -180,7 +180,7 @@ export function ContactPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                   />
                 </div>
                 <div>
@@ -190,7 +190,7 @@ export function ContactPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98XXX XXXXX"
-                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                   />
                 </div>
                 <div>
@@ -200,7 +200,7 @@ export function ContactPage() {
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder={`Inquiry for ${department}`}
-                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -211,7 +211,7 @@ export function ContactPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="How can our team help you?"
-                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                   />
                 </div>
                 {error && (

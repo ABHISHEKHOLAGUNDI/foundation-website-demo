@@ -212,7 +212,7 @@ export function VolunteerPage() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Your full name"
-                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                     />
                   </div>
                   <div>
@@ -223,7 +223,7 @@ export function VolunteerPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                     />
                   </div>
                   <div>
@@ -234,7 +234,7 @@ export function VolunteerPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98XXX XXXXX"
-                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                     />
                   </div>
                   <div>
@@ -242,7 +242,7 @@ export function VolunteerPage() {
                     <select
                       value={interest}
                       onChange={(e) => setInterest(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                     >
                       <option>Teaching &amp; Mentoring</option>
                       <option>Online &amp; Pro-Bono Skills</option>
@@ -254,7 +254,7 @@ export function VolunteerPage() {
                     <select
                       value={availability}
                       onChange={(e) => setAvailability(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                     >
                       <option>Weekends (On-Site)</option>
                       <option>Weekday Evenings (Hybrid / Remote)</option>
@@ -270,7 +270,7 @@ export function VolunteerPage() {
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Languages spoken, teaching subjects, or relevant skills..."
-                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                     />
                   </div>
                   {formError && (

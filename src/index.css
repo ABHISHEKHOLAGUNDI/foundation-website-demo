@@ -24,11 +24,20 @@
     font-family: var(--font-sans);
     background-color: var(--color-alabaster);
     color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-serif);
     letter-spacing: -0.015em;
+  }
+
+  button, a {
+    touch-action: manipulation;
   }
 
   :focus-visible {
@@ -37,7 +46,6 @@
   }
 }
 
-/* Subtle editorial transitions */
 .fade-in-up {
   animation: fadeInUp 0.45s ease-out both;
 }
@@ -51,6 +59,15 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Hide scrollbars cleanly on horizontal mobile scroll-snap rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Custom scrollbar for admin & modals */

@@ -236,7 +236,7 @@ export function CsrPage() {
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
                         placeholder="e.g., Horizon Industries Ltd."
-                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                       />
                     </div>
                     <div>
@@ -249,7 +249,7 @@ export function CsrPage() {
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
                         placeholder="Full name & designation"
-                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                       />
                     </div>
                     <div>
@@ -262,7 +262,7 @@ export function CsrPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="csr@company.com"
-                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                       />
                     </div>
                     <div>
@@ -272,7 +272,7 @@ export function CsrPage() {
                       <select
                         value={focusArea}
                         onChange={(e) => setFocusArea(e.target.value)}
-                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                       >
                         <option>Education &amp; Smart Learning</option>
                         <option>Healthcare &amp; Nutrition</option>
@@ -290,7 +290,7 @@ export function CsrPage() {
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder="Share preferred geography, timeline, or CSR budget bracket..."
-                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                        className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-base md:text-sm"
                       />
                     </div>
                     {error && (

@@ -52,7 +52,7 @@ export function Navbar() {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [pinnedGroup, setPinnedGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState<string | null>('Who We Are');
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>('Our Work');
   const navRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const { reviewMode, toggleReviewMode } = useReviewMode();
@@ -62,6 +62,13 @@ export function Navbar() {
     setPinnedGroup(null);
     setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -76,16 +83,16 @@ export function Navbar() {
 
   return (
     <header ref={navRef} className="sticky top-0 z-40 border-b border-[#E2DDD2] bg-[#FAF8F4]/95 backdrop-blur-md">
-      {/* Subtle Utility Strip */}
-      <div className="border-b border-[#E2DDD2]/80 bg-[#1E4D3B] px-4 py-1.5 text-[11px] text-[#FAF8F4]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+      {/* Desktop Utility Strip (kept hidden on small mobile screens to protect above-the-fold space) */}
+      <div className="hidden border-b border-[#E2DDD2]/80 bg-[#1E4D3B] px-4 py-1.5 text-[11px] text-[#FAF8F4] sm:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-[#FAF8F4]/90">
             <ShieldCheck className="h-3.5 w-3.5 text-[#E8B85C]" />
             <span>
               <strong>Anjandri Foundation</strong> · Phase 1 Frontend Preview (Sample content pending verification)
             </span>
           </p>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={toggleReviewMode}
@@ -94,7 +101,7 @@ export function Navbar() {
               {reviewMode ? <EyeOff className="h-3 w-3 text-[#E8B85C]" /> : <Eye className="h-3 w-3 text-[#E8B85C]" />}
               <span>{reviewMode ? 'Hide Review Tags' : 'Show Client Review Tags'}</span>
             </button>
-            <Link to="/transparency" className="hidden sm:inline underline decoration-[#FAF8F4]/40 underline-offset-2 hover:text-white">
+            <Link to="/transparency" className="underline decoration-[#FAF8F4]/40 underline-offset-2 hover:text-white">
               Transparency
             </Link>
             <Link to="/admin" className="font-mono text-[#E8B85C] hover:underline">
@@ -105,7 +112,7 @@ export function Navbar() {
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link to="/" className="focus:outline-none">
           <LogoMark />
         </Link>
@@ -215,7 +222,7 @@ export function Navbar() {
         <div className="flex items-center gap-2 lg:hidden">
           <Link
             to="/donate"
-            className="inline-flex items-center gap-1 rounded-md bg-[#C2592B] px-3 py-1.5 text-xs font-semibold text-white"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#C2592B] px-3.5 py-2 text-xs font-semibold text-white shadow-xs"
           >
             <Heart className="h-3.5 w-3.5" />
             <span>Donate</span>
@@ -225,20 +232,20 @@ export function Navbar() {
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="rounded-md border border-[#E2DDD2] p-2 text-[#162620] hover:bg-[#F3EFE6]"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[#E2DDD2] text-[#162620] hover:bg-[#F3EFE6]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Full-Height Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[#E2DDD2] bg-[#FAF8F4] px-4 pb-6 pt-3 lg:hidden max-h-[82vh] overflow-y-auto">
-          <div className="space-y-2">
+        <div className="fixed inset-x-0 top-[63px] bottom-0 z-50 overflow-y-auto border-t border-[#E2DDD2] bg-[#FAF8F4] px-4 pb-10 pt-4 lg:hidden">
+          <div className="space-y-2.5">
             <Link
               to="/"
-              className="block rounded-md px-3 py-2 text-sm font-semibold text-[#162620] hover:bg-[#F3EFE6]"
+              className="flex min-h-[44px] items-center rounded-md px-3.5 py-2.5 text-sm font-semibold text-[#162620] hover:bg-[#F3EFE6]"
             >
               Home
             </Link>
@@ -246,28 +253,28 @@ export function Navbar() {
             {NAV_GROUPS.map((group) => {
               const expanded = mobileExpanded === group.label;
               return (
-                <div key={group.label} className="rounded-md border border-[#E2DDD2] bg-[#F3EFE6]/50">
+                <div key={group.label} className="rounded-lg border border-[#E2DDD2] bg-[#F3EFE6]/55">
                   <button
                     type="button"
                     onClick={() => setMobileExpanded(expanded ? null : group.label)}
-                    className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-semibold text-[#162620]"
+                    className="flex min-h-[44px] w-full items-center justify-between px-3.5 py-2.5 text-sm font-semibold text-[#162620]"
                   >
                     <span>{group.label}</span>
                     <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
                   </button>
                   {expanded && (
-                    <div className="border-t border-[#E2DDD2] px-2 py-1.5 space-y-1">
+                    <div className="border-t border-[#E2DDD2] px-2 py-2 space-y-1">
                       {group.items.map((item) => (
                         <NavLink
                           key={item.to}
                           to={item.to}
                           className={({ isActive }) =>
-                            `block rounded px-2.5 py-2 text-sm ${
-                              isActive ? 'bg-[#1E4D3B] text-white' : 'text-[#162620] hover:bg-[#FAF8F4]'
+                            `flex min-h-[42px] items-center justify-between rounded-md px-3 py-2 text-sm ${
+                              isActive ? 'bg-[#1E4D3B] text-white font-medium' : 'text-[#162620] hover:bg-[#FAF8F4]'
                             }`
                           }
                         >
-                          {item.label}
+                          <span>{item.label}</span>
                         </NavLink>
                       ))}
                     </div>
@@ -276,21 +283,30 @@ export function Navbar() {
               );
             })}
 
-            <div className="grid grid-cols-2 gap-2 pt-2">
+            <div className="grid grid-cols-2 gap-2.5 pt-2">
               <Link
                 to="/donate"
-                className="flex items-center justify-center gap-1.5 rounded-md bg-[#C2592B] px-3 py-2.5 text-sm font-semibold text-white"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-md bg-[#C2592B] px-3 py-2.5 text-sm font-semibold text-white"
               >
                 <Heart className="h-4 w-4" />
                 <span>Donate Now</span>
               </Link>
               <Link
                 to="/admin"
-                className="flex items-center justify-center rounded-md border border-[#1E4D3B]/30 px-3 py-2.5 text-sm font-medium text-[#1E4D3B]"
+                className="flex min-h-[44px] items-center justify-center rounded-md border border-[#1E4D3B]/35 px-3 py-2.5 text-sm font-semibold text-[#1E4D3B]"
               >
-                Admin Preview
+                Admin (/admin)
               </Link>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleReviewMode}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[#E2DDD2] bg-[#F3EFE6] px-3 py-2 text-xs font-semibold text-[#162620]"
+            >
+              {reviewMode ? <EyeOff className="h-4 w-4 text-[#C2592B]" /> : <Eye className="h-4 w-4 text-[#1E4D3B]" />}
+              <span>{reviewMode ? 'Hide Client Review Tags' : 'Show Client Review Tags'}</span>
+            </button>
           </div>
         </div>
       )}

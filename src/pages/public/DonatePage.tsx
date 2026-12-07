@@ -13,19 +13,21 @@ import { PageHead } from '../../components/PageHead';
 import { PageHero } from '../../components/PageHero';
 import { Modal } from '../../components/Modal';
 import { PlaceholderBadge } from '../../components/PlaceholderBadge';
-import { CAMPAIGNS } from '../../data/campaigns';
+import { useDemoState } from '../../components/DemoStateContext';
 import { FOUNDATION_CONFIG } from '../../data/foundationConfig';
+import type { DemoDonationRecord } from '../../data/adminDemo';
 
 const PRESET_AMOUNTS = [
-  { amount: 750, label: '1 Annual School Kit (Demo)' },
-  { amount: 1500, label: 'Family Nutrition Pack (Demo)' },
-  { amount: 2500, label: '1 Month Child Care & Meals (Demo)' },
-  { amount: 7200, label: '1 Year Child Education (Demo)' },
-  { amount: 15000, label: 'Village Health Camp Unit (Demo)' },
-  { amount: 30000, label: 'Full-Year Holistic Support (Demo)' },
+  { amount: 750, label: '1 Annual School Kit' },
+  { amount: 1500, label: 'Family Nutrition Pack' },
+  { amount: 2500, label: '1 Month Child Care' },
+  { amount: 7200, label: '1 Year Education' },
+  { amount: 15000, label: 'Health Camp Unit' },
+  { amount: 30000, label: 'Full-Year Support' },
 ];
 
 export function DonatePage() {
+  const { campaigns, recordSimulatedDonation } = useDemoState();
   const [searchParams] = useSearchParams();
   const initialCampaignSlug = searchParams.get('campaign') || 'general';
   const initialAmountParam = Number(searchParams.get('amount') || 2500);
@@ -38,7 +40,7 @@ export function DonatePage() {
     PRESET_AMOUNTS.some((p) => p.amount === initialAmountParam) ? '' : String(initialAmountParam || 2500)
   );
   const [campaignSlug, setCampaignSlug] = useState<string>(
-    CAMPAIGNS.some((c) => c.slug === initialCampaignSlug) ? initialCampaignSlug : 'general'
+    campaigns.some((c) => c.slug === initialCampaignSlug) ? initialCampaignSlug : 'general'
   );
   const [donorName, setDonorName] = useState('');
   const [email, setEmail] = useState('');
@@ -49,7 +51,7 @@ export function DonatePage() {
   const [anonymous, setAnonymous] = useState(false);
   const [commsConsent, setCommsConsent] = useState(true);
   const [error, setError] = useState('');
-  const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
+  const [simulatedReceipt, setSimulatedReceipt] = useState<DemoDonationRecord | null>(null);
 
   const effectiveAmount = useMemo(() => {
     if (selectedPreset !== 'custom') return selectedPreset;
@@ -64,14 +66,14 @@ export function DonatePage() {
         unitBreakdown: 'Allocated across urgent verified community priorities',
       };
     }
-    const found = CAMPAIGNS.find((c) => c.slug === campaignSlug);
+    const found = campaigns.find((c) => c.slug === campaignSlug);
     return found
       ? { title: found.title, unitBreakdown: found.unitBreakdown }
       : {
           title: 'General Foundation Corpus',
           unitBreakdown: 'Allocated across urgent community priorities',
         };
-  }, [campaignSlug, initialPurposeParam]);
+  }, [campaignSlug, campaigns, initialPurposeParam]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -97,7 +99,15 @@ export function DonatePage() {
     }
 
     setError('');
-    setCheckoutModalOpen(true);
+    const record = recordSimulatedDonation({
+      donorName: donorName.trim(),
+      email: email.trim(),
+      campaignSlug,
+      campaignTitle: selectedCampaign.title,
+      amount: effectiveAmount,
+      anonymous,
+    });
+    setSimulatedReceipt(record);
   };
 
   return (
@@ -115,30 +125,29 @@ export function DonatePage() {
         placeholderNote="Phase 1 Frontend Preview Only — Payment gateway & 80G processing connect in Phase 2"
       />
 
-      <section className="py-12 sm:py-16">
+      <section className="py-8 pb-28 sm:py-14 lg:pb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Explicit Phase 1 Notice Banner */}
-          <div className="mb-8 flex items-start gap-3 rounded-lg border border-[#C98A1B]/45 bg-[#C98A1B]/10 p-4 text-sm text-[#5C3D07]">
+          <div className="mb-6 flex items-start gap-3 rounded-lg border border-[#C98A1B]/45 bg-[#C98A1B]/10 p-3.5 text-xs text-[#5C3D07] sm:mb-8 sm:p-4 sm:text-sm">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#C2592B]" />
             <div>
               <p className="font-semibold">
                 Phase 1 Demonstration Interface — No Real Payments Processed
               </p>
               <p className="mt-0.5 text-xs leading-relaxed">
-                This page previews the complete donor journey, amount presets, and validation logic.
-                No payment gateway (Razorpay/Cashfree) is connected yet, and no card, UPI, or
-                bank credentials are collected or stored.
+                Preview the interactive donor flow below. Completing the demo checkout updates the
+                campaign progress and `/admin` demonstration ledger locally in your browser—no
+                real payment credentials are collected or stored.
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid gap-10 lg:grid-cols-12 lg:items-start">
-            {/* LEFT COLUMN: Donation Configuration & Donor Details */}
-            <div className="lg:col-span-7 space-y-8">
-              {/* 1. Campaign / Purpose Selection */}
-              <div className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] p-6 sm:p-7 space-y-4">
+          <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+            {/* LEFT COLUMN */}
+            <div className="lg:col-span-7 space-y-6 sm:space-y-8">
+              {/* 1. Campaign */}
+              <div className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] p-4 sm:p-7 space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-serif text-xl font-semibold text-[#162620]">
+                  <h2 className="font-serif text-lg font-semibold text-[#162620] sm:text-xl">
                     1. Select Campaign or Purpose
                   </h2>
                   <PlaceholderBadge compact label="Demo Appeals" />
@@ -147,29 +156,29 @@ export function DonatePage() {
                   value={campaignSlug}
                   onChange={(e) => setCampaignSlug(e.target.value)}
                   aria-label="Select campaign or donation purpose"
-                  className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#162620]"
+                  className="w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-base text-[#162620] md:text-sm"
                 >
                   <option value="general">
                     General Foundation Fund — Greatest Community Need
                   </option>
-                  {CAMPAIGNS.map((c) => (
+                  {campaigns.map((c) => (
                     <option key={c.id} value={c.slug}>
                       {c.title}
                     </option>
                   ))}
                 </select>
-                <div className="rounded-md bg-[#F3EFE6]/80 px-4 py-3 text-xs text-[#4A5952]">
-                  <span className="font-semibold text-[#1E4D3B]">Donation Purpose: </span>
+                <div className="rounded-md bg-[#F3EFE6]/80 px-3.5 py-2.5 text-xs text-[#4A5952]">
+                  <span className="font-semibold text-[#1E4D3B]">Purpose: </span>
                   {selectedCampaign.title} — {selectedCampaign.unitBreakdown}.
                 </div>
               </div>
 
-              {/* 2. Amount Selection */}
-              <div className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] p-6 sm:p-7 space-y-5">
-                <h2 className="font-serif text-xl font-semibold text-[#162620]">
+              {/* 2. Amount Selection (2-col on mobile) */}
+              <div className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] p-4 sm:p-7 space-y-4">
+                <h2 className="font-serif text-lg font-semibold text-[#162620] sm:text-xl">
                   2. Choose Contribution Amount (INR)
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
                   {PRESET_AMOUNTS.map((item) => {
                     const active = selectedPreset === item.amount;
                     return (
@@ -180,33 +189,33 @@ export function DonatePage() {
                           setSelectedPreset(item.amount);
                           setError('');
                         }}
-                        className={`rounded-lg border p-3.5 text-left transition-all ${
+                        className={`rounded-lg border p-3 text-left transition-all active:scale-[0.98] sm:p-3.5 ${
                           active
                             ? 'border-[#C2592B] bg-[#C2592B]/8 ring-1 ring-[#C2592B]'
-                            : 'border-[#E2DDD2] bg-[#FAF8F4] hover:border-[#1E4D3B]/40'
+                            : 'border-[#E2DDD2] bg-white hover:border-[#1E4D3B]/40'
                         }`}
                       >
-                        <p className="font-serif text-xl font-semibold text-[#162620]">
+                        <p className="font-serif text-lg font-semibold text-[#162620] sm:text-xl">
                           ₹{item.amount.toLocaleString('en-IN')}
                         </p>
-                        <p className="mt-1 text-[11px] text-[#4A5952]">{item.label}</p>
+                        <p className="mt-0.5 text-[11px] leading-tight text-[#4A5952]">{item.label}</p>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Custom Amount */}
                 <div>
                   <label className="block text-xs font-semibold text-[#162620]">
                     Or Enter Custom Amount (₹)
                   </label>
-                  <div className="mt-1.5 flex items-center gap-3">
+                  <div className="mt-1.5 flex items-center gap-2.5">
                     <div className="relative flex-1">
                       <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-semibold text-[#4A5952]">
                         ₹
                       </span>
                       <input
                         type="number"
+                        inputMode="numeric"
                         min={100}
                         step={50}
                         value={selectedPreset === 'custom' ? customAmount : ''}
@@ -217,26 +226,17 @@ export function DonatePage() {
                         }}
                         placeholder="Enter amount (min ₹100)"
                         aria-label="Custom donation amount in INR"
-                        className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] py-2.5 pl-8 pr-3.5 text-sm text-[#162620]"
+                        className="w-full rounded-md border border-[#E2DDD2] bg-white py-2.5 pl-8 pr-3.5 text-base text-[#162620] md:text-sm"
                       />
                     </div>
-                    {selectedPreset !== 'custom' && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedPreset('custom')}
-                        className="rounded-md border border-[#E2DDD2] px-3.5 py-2.5 text-xs font-semibold text-[#1E4D3B] hover:bg-[#F3EFE6]"
-                      >
-                        Enter Custom
-                      </button>
-                    )}
                   </div>
                 </div>
               </div>
 
-              {/* 3. Donor Information */}
-              <div className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] p-6 sm:p-7 space-y-5">
+              {/* 3. Donor Details */}
+              <div className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] p-4 sm:p-7 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-serif text-xl font-semibold text-[#162620]">
+                  <h2 className="font-serif text-lg font-semibold text-[#162620] sm:text-xl">
                     3. Supporter Details
                   </h2>
                   <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1E4D3B]">
@@ -246,11 +246,11 @@ export function DonatePage() {
                       onChange={(e) => setAnonymous(e.target.checked)}
                       className="h-4 w-4 rounded border-[#E2DDD2] accent-[#1E4D3B]"
                     />
-                    <span>Make this an anonymous donation</span>
+                    <span>Make anonymous</span>
                   </label>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3.5 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-semibold text-[#162620]">
                       Donor Full Name {anonymous ? '(Optional when anonymous)' : '*'}
@@ -262,7 +262,7 @@ export function DonatePage() {
                       value={anonymous ? 'Anonymous Supporter' : donorName}
                       onChange={(e) => setDonorName(e.target.value)}
                       placeholder="Full legal name for receipt"
-                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm disabled:bg-[#F3EFE6] disabled:text-[#4A5952]"
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-base disabled:bg-[#F3EFE6] disabled:text-[#4A5952] md:text-sm"
                     />
                   </div>
                   <div>
@@ -271,11 +271,12 @@ export function DonatePage() {
                     </label>
                     <input
                       type="email"
+                      inputMode="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-base md:text-sm"
                     />
                   </div>
                   <div>
@@ -284,17 +285,17 @@ export function DonatePage() {
                     </label>
                     <input
                       type="tel"
+                      inputMode="tel"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98XXX XXXXX"
-                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-base md:text-sm"
                     />
                   </div>
                 </div>
 
-                {/* Optional Address & PAN for 80G */}
-                <div className="border-t border-[#E2DDD2] pt-4">
+                <div className="border-t border-[#E2DDD2] pt-3.5">
                   <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#162620]">
                     <input
                       type="checkbox"
@@ -302,11 +303,11 @@ export function DonatePage() {
                       onChange={(e) => setShowTaxFields(e.target.checked)}
                       className="h-4 w-4 rounded border-[#E2DDD2] accent-[#1E4D3B]"
                     />
-                    <span>Include optional Address &amp; PAN fields (for 80G receipt readiness in Phase 2)</span>
+                    <span>Include optional Address &amp; PAN (for 80G readiness)</span>
                   </label>
 
                   {showTaxFields && (
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2">
                       <div>
                         <label className="block text-xs font-semibold text-[#162620]">
                           PAN Number (Optional)
@@ -317,7 +318,7 @@ export function DonatePage() {
                           value={pan}
                           onChange={(e) => setPan(e.target.value.toUpperCase())}
                           placeholder="ABCDE1234F"
-                          className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 font-mono text-sm uppercase"
+                          className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 font-mono text-base uppercase md:text-sm"
                         />
                       </div>
                       <div>
@@ -329,15 +330,14 @@ export function DonatePage() {
                           value={address}
                           onChange={(e) => setAddress(e.target.value)}
                           placeholder="Street, City, State, PIN"
-                          className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm"
+                          className="mt-1 w-full rounded-md border border-[#E2DDD2] bg-white px-3.5 py-2.5 text-base md:text-sm"
                         />
                       </div>
                     </div>
                   )}
                 </div>
 
-                {/* Optional Communications Consent */}
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-md bg-[#F3EFE6]/70 p-3.5 text-xs text-[#4A5952]">
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-md bg-[#F3EFE6]/70 p-3 text-xs text-[#4A5952]">
                   <input
                     type="checkbox"
                     checked={commsConsent}
@@ -345,16 +345,22 @@ export function DonatePage() {
                     className="mt-0.5 h-4 w-4 rounded border-[#E2DDD2] accent-[#1E4D3B]"
                   />
                   <span>
-                    I agree to receive occasional programme impact updates and annual transparency
-                    newsletters from Anjandri Foundation (optional; you may opt out anytime).
+                    Send me occasional programme impact updates and annual transparency
+                    newsletters (optional).
                   </span>
                 </label>
+
+                {error && (
+                  <p className="rounded-md border border-[#C2592B]/30 bg-[#C2592B]/10 p-3 text-xs font-medium text-[#A2471F] lg:hidden">
+                    {error}
+                  </p>
+                )}
               </div>
             </div>
 
-            {/* RIGHT COLUMN: Sticky Donation Summary & CTA */}
+            {/* RIGHT COLUMN (Desktop Summary) */}
             <aside className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
-              <div className="rounded-xl border border-[#E2DDD2] bg-[#F3EFE6]/85 p-6 sm:p-7 space-y-5">
+              <div className="rounded-xl border border-[#E2DDD2] bg-[#F3EFE6]/85 p-5 sm:p-7 space-y-5">
                 <div className="flex items-center justify-between">
                   <h2 className="font-serif text-xl font-semibold text-[#162620]">
                     Contribution Summary
@@ -370,7 +376,7 @@ export function DonatePage() {
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#4A5952]">Supporter Visibility</dt>
+                    <dt className="text-[#4A5952]">Supporter</dt>
                     <dd className="font-medium text-[#162620]">
                       {anonymous ? 'Anonymous' : donorName.trim() || 'Named Supporter'}
                     </dd>
@@ -405,14 +411,13 @@ export function DonatePage() {
 
                 <div className="space-y-2 text-xs text-[#4A5952]">
                   <p className="flex items-center gap-1.5">
-                    <Lock className="h-3.5 w-3.5 text-[#1E4D3B]" />
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#1E4D3B]" />
                     <span>
-                      Secure payment messaging: Phase 2 will use PCI-DSS encrypted Indian gateways
-                      (Razorpay / Cashfree).
+                      Phase 2 will integrate PCI-DSS encrypted Indian payment gateways (Razorpay / Cashfree).
                     </span>
                   </p>
                   <p className="flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#1E4D3B]" />
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#1E4D3B]" />
                     <span>
                       Review our{' '}
                       <Link to="/refund-policy" className="underline hover:text-[#162620]">
@@ -424,7 +429,6 @@ export function DonatePage() {
                 </div>
               </div>
 
-              {/* Direct Bank / UPI Placeholder Slot */}
               <div className="rounded-xl border border-dashed border-[#1E4D3B]/35 bg-[#FAF8F4] p-5 text-xs text-[#4A5952] space-y-1.5">
                 <p className="flex items-center gap-1.5 font-semibold text-[#162620]">
                   <Info className="h-4 w-4 text-[#C2592B]" />
@@ -436,64 +440,92 @@ export function DonatePage() {
                 </p>
               </div>
             </aside>
+
+            {/* Mobile Sticky Checkout Footer */}
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E2DDD2] bg-[#FAF8F4]/95 px-4 py-3 backdrop-blur-md shadow-[0_-4px_20px_rgba(22,38,32,0.1)] lg:hidden">
+              <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-medium text-[#4A5952]">Preview Total</p>
+                  <p className="font-serif text-xl font-semibold text-[#1E4D3B]">
+                    ₹{effectiveAmount.toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex flex-1 max-w-[230px] items-center justify-center gap-2 rounded-md bg-[#C2592B] px-4 py-3 text-sm font-semibold text-white shadow-sm active:scale-[0.99]"
+                >
+                  <Heart className="h-4 w-4" />
+                  <span>Continue (Demo)</span>
+                </button>
+              </div>
+            </div>
           </form>
         </div>
       </section>
 
-      {/* Simulated Phase 1 Checkout State Modal */}
+      {/* Simulated Phase 1 Checkout Modal */}
       <Modal
-        open={checkoutModalOpen}
-        onClose={() => setCheckoutModalOpen(false)}
+        open={Boolean(simulatedReceipt)}
+        onClose={() => setSimulatedReceipt(null)}
         title="Simulated Payment Preview (Phase 1)"
-        subtitle="No payment has been charged or processed"
+        subtitle={simulatedReceipt ? `Demo Ref: ${simulatedReceipt.receiptNo}` : ''}
       >
-        <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-lg border border-[#1E4D3B]/25 bg-[#F3EFE6] p-4">
-            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#C2592B]" />
-            <div className="text-xs leading-relaxed text-[#162620]">
-              <p className="font-semibold">Demonstration Checkout State Only</p>
-              <p className="mt-1 text-[#4A5952]">
-                In Phase 2, clicking “Continue to Payment” will open the live Razorpay or Cashfree
-                checkout modal, verify the signature via backend webhook, and issue a 10BE/80G PDF
-                receipt. No financial information is collected here.
-              </p>
+        {simulatedReceipt && (
+          <div className="space-y-5">
+            <div className="flex items-start gap-3 rounded-lg border border-[#1E4D3B]/25 bg-[#F3EFE6] p-4">
+              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#C2592B]" />
+              <div className="text-xs leading-relaxed text-[#162620]">
+                <p className="font-semibold">Demonstration Checkout State Only</p>
+                <p className="mt-1 text-[#4A5952]">
+                  No real money was charged. For demonstration, this simulated entry has been
+                  recorded in your local browser preview so you can see the updated progress on{' '}
+                  <Link to="/campaigns" className="font-semibold text-[#1E4D3B] underline">
+                    Campaigns
+                  </Link>{' '}
+                  and inside the{' '}
+                  <Link to="/admin" className="font-semibold text-[#1E4D3B] underline">
+                    Admin Donations Ledger
+                  </Link>
+                  .
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-4 text-sm space-y-2">
-            <div className="flex justify-between">
-              <span className="text-[#4A5952]">Simulated Amount:</span>
-              <span className="font-serif text-lg font-semibold text-[#1E4D3B]">
-                ₹{effectiveAmount.toLocaleString('en-IN')}
-              </span>
+            <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F4] p-4 text-sm space-y-2">
+              <div className="flex justify-between">
+                <span className="text-[#4A5952]">Simulated Amount:</span>
+                <span className="font-serif text-lg font-semibold text-[#1E4D3B]">
+                  ₹{simulatedReceipt.amount.toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4 text-xs">
+                <span className="text-[#4A5952]">Purpose:</span>
+                <span className="text-right font-medium text-[#162620]">{simulatedReceipt.campaign}</span>
+              </div>
+              <div className="flex justify-between gap-4 text-xs">
+                <span className="text-[#4A5952]">Donor:</span>
+                <span className="text-right font-medium text-[#162620]">
+                  {simulatedReceipt.donorName} ({simulatedReceipt.email})
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-[#4A5952]">Newsletter Opt-in:</span>
+                <span className="font-mono text-[#162620]">{commsConsent ? 'Yes' : 'No'}</span>
+              </div>
             </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-[#4A5952]">Purpose:</span>
-              <span className="font-medium text-[#162620]">{selectedCampaign.title}</span>
-            </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-[#4A5952]">Donor:</span>
-              <span className="font-medium text-[#162620]">
-                {anonymous ? 'Anonymous Supporter' : donorName} ({email})
-              </span>
-            </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-[#4A5952]">Newsletter Opt-in:</span>
-              <span className="font-mono text-[#162620]">{commsConsent ? 'Yes' : 'No'}</span>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setCheckoutModalOpen(false)}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#1E4D3B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#15382A]"
-            >
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Done Previewing</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setSimulatedReceipt(null)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#1E4D3B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#15382A]"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Done Previewing</span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </Modal>
     </>
   );
